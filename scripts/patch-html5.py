@@ -18,8 +18,15 @@ new_click = """          } else {
             client._audio_start_stream();
           }"""
 
-assert old_click in s, "#sound_button click block not found in index.html"
-s = s.replace(old_click, new_click, 1)
+# On xpra-html5 v20 (quarterly), #sound_button sets audio_state="waiting"
+# before creating this.audio. On v22+ (latest), upstream fixed this via
+# client.user_start_audio(). Fail loudly if neither pattern is present.
+if old_click in s:
+    s = s.replace(old_click, new_click, 1)
+else:
+    assert "client.user_start_audio()" in s, (
+        "Neither legacy #sound_button click block nor client.user_start_audio() found in index.html"
+    )
 
 # Auto-unmute on first post-connect click/keydown and resume paused audio
 # after a page refresh, while respecting manual mutes via #sound_button.

@@ -16,6 +16,13 @@ gtk-theme-name=Adwaita-dark
 EOF
 fi
 
+if [ -n "${CUSTOM_USER_FILE:-}" ] && [ -r "${CUSTOM_USER_FILE}" ]; then
+    CUSTOM_USER=$(tr -d '\r\n' < "${CUSTOM_USER_FILE}")
+fi
+if [ -n "${PASSWORD_FILE:-}" ] && [ -r "${PASSWORD_FILE}" ]; then
+    PASSWORD=$(tr -d '\r\n' < "${PASSWORD_FILE}")
+fi
+
 if [ -n "${PASSWORD:-}" ]; then
     USER_NAME=$(printf '%s' "${CUSTOM_USER:-admin}" | tr -d ':')
     [ -n "$USER_NAME" ] || USER_NAME="admin"
