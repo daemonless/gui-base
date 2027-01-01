@@ -1,0 +1,18 @@
+type: base
+build:
+  auto_version: true
+  architectures:
+    - amd64
+    - aarch64
+  variants:
+    - tag: "15"
+      args:
+        BASE_VERSION: "15"
+      aliases: ["latest", "15-quarterly", "pkg"]
+    - tag: "15-latest"
+      args:
+        BASE_VERSION: "15-latest"
+      aliases: ["pkg-latest"]
+
+cit:
+  mode: shell

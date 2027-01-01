@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+if [ ! -x /etc/gui/start-app ]; then
+    while true; do
+        sleep 86400
+    done
+fi
+
+DELAY=1
+while true; do
+    START=$(date +%s)
+    /etc/gui/start-app &
+    APP_PID=$!
+    printf '%s\n' "$APP_PID" > /tmp/runtime-bsd/gui-app.pid
+    wait "$APP_PID" || true
+    rm -f /tmp/runtime-bsd/gui-app.pid
+    ELAPSED=$(($(date +%s) - START))
+    if [ "$ELAPSED" -ge 3 ]; then
+        DELAY=1
+    else
+        DELAY=$((DELAY * 2))
+        [ "$DELAY" -le 10 ] || DELAY=10
+    fi
+    sleep "$DELAY"
+done
