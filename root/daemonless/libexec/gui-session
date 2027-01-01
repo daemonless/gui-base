@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+# Remove Xpra's synthetic 1920x1080 RandR 1.5 monitor so Openbox tracks the
+# live DUMMY0 output geometry as the browser viewport resizes.
+xrandr --delmonitor VFB-0 2>/dev/null || true
+
+openbox --config-file /etc/gui/openbox-rc.xml &
+exec /daemonless/libexec/gui-app-loop

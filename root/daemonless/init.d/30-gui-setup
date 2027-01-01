@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+
+mkdir -p /config/.config/gtk-3.0 /tmp/runtime-bsd /tmp/.X11-unix /var/log/nginx /var/tmp/nginx
+
+# Remove stale X11 and Xpra locks left behind by an unclean container stop.
+rm -f /tmp/.X100-lock /tmp/.X11-unix/X100
+rm -rf /tmp/runtime-bsd/xpra
+
+if [ ! -f /config/.config/gtk-3.0/settings.ini ]; then
+    cat > /config/.config/gtk-3.0/settings.ini <<'EOF'
+[Settings]
+gtk-decoration-layout=:close
+gtk-application-prefer-dark-theme=1
+gtk-theme-name=Adwaita-dark
+EOF
+fi
+
+if [ -n "${PASSWORD:-}" ]; then
+    USER_NAME=$(printf '%s' "${CUSTOM_USER:-admin}" | tr -d ':')
+    [ -n "$USER_NAME" ] || USER_NAME="admin"
+    HASH=$(printf '%s\n' "$PASSWORD" | openssl passwd -6 -stdin)
+    printf '%s:%s\n' "$USER_NAME" "$HASH" > /tmp/runtime-bsd/htpasswd
+    chmod 0644 /tmp/runtime-bsd/htpasswd
+    cat > /tmp/runtime-bsd/auth.conf <<'EOF'
+auth_basic "Daemonless GUI";
+auth_basic_user_file /tmp/runtime-bsd/htpasswd;
+EOF
+else
+    rm -f /tmp/runtime-bsd/htpasswd
+    : > /tmp/runtime-bsd/auth.conf
+fi
+
+# As non-root (podman --user), ownership is managed by the runtime.
+if [ "$(id -u)" = 0 ]; then
+    chown bsd:bsd /config /config/.config /config/.config/gtk-3.0 /config/.config/gtk-3.0/settings.ini 2>/dev/null || true
+    chown -R bsd:bsd /tmp/runtime-bsd
+    chmod 0700 /tmp/runtime-bsd
+    chmod 1777 /tmp/.X11-unix
+fi

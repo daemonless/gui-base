@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="Daemonless GUI">
+    <item label="Relaunch App">
+      <action name="Execute">
+        <command>/daemonless/libexec/gui-relaunch</command>
+      </action>
+    </item>
+    <separator />
+    <menu id="client-list-combined-menu" />
+  </menu>
+</openbox_menu>

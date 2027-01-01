@@ -1,0 +1,12 @@
+sharing = true
+floating_menu = true
+toolbar_position = novnc
+open_windows = false
+autohide = true
+audio = true
+bell = false
+notifications = false
+printing = false
+file_transfer = false
+reconnect = true
+title = Daemonless GUI

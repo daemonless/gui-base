@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+export HOME=/config
+export XDG_RUNTIME_DIR=/tmp/runtime-bsd
+# Prevent Xpra's DRM probe from crashing when /dev/dri/renderD* is passed through.
+export XPRA_NVIDIA_HARDWARE=0
+export GTK_THEME="${GTK_THEME:-Adwaita:dark}"
+
+set -- xpra start-desktop :100 \
+    --xvfb="/usr/local/libexec/Xorg -noreset -novtswitch -nolisten tcp +extension GLX +extension RANDR +extension RENDER -logfile /tmp/runtime-bsd/xorg.log -config /usr/local/etc/xpra/xorg.conf" \
+    --bind-ws=127.0.0.1:14501 \
+    --html=on \
+    --daemon=no \
+    --dpi=96 \
+    --session-name="${GUI_TITLE:-Daemonless GUI}" \
+    --resize-display=yes \
+    --sharing=yes \
+    --video-encoders=x264,openh264,vpx \
+    --min-speed=80 \
+    --min-quality=50 \
+    --mdns=no \
+    --dbus-launch=no \
+    --dbus-control=no \
+    --notifications=no \
+    --printing=no \
+    --webcam=no \
+    --pulseaudio=yes \
+    --speaker=on \
+    --speaker-codec=opus+mka,vorbis+mka,mp3 \
+    --microphone=disabled \
+    --start="/daemonless/libexec/gui-session" \
+    --exit-with-children=no
+
+if [ "$(id -u)" = 0 ]; then
+    exec /usr/local/bin/dsu bsd "$@"
+fi
+exec "$@"
